@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>{% if eq %}{{ eq.ten_thiet_bi }} ({{ eq.ma_tai_san }}) - Hồ sơ TTBYT{% else %}Không tìm thấy thiết bị{% endif %}</title>
+  <link rel="icon" type="image/x-icon" href="/static/img/logo_langbiang.ico" />
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #082745;
+      --accent: #0d9488;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    /* Top Header */
+    .top-banner {
+      background: linear-gradient(135deg, #082745 0%, #0f4c81 60%, #0d7a6f 100%);
+      color: #fff;
+      padding: 12px 16px;
+      border-bottom: 3px solid #d4af37;
+    }
+    .top-banner-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: #fff;
+      padding: 2px;
+      border: 2px solid #fbbf24;
+      flex-shrink: 0;
+    }
+    .brand-gov { font-size: 10.5px; color: #fde68a; font-weight: 600; line-height: 1.2; }
+    .brand-org { font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.25; }
+    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      cursor: pointer;
+    }
+    .top-btn:hover { background: rgba(255,255,255,0.24); }
+
+    /* Container */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .hero-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .hero-img-box {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e0f2fe;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .hero-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero-img-placeholder {
+      font-size: 36px;
+    }
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-code-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .code-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .hero-title {
+      margin: 2px 0 8px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.3;
+    }
+    .hero-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .meta-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .meta-pill strong { color: var(--text); }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-good { background: #dcfce7; color: #166534; }
+    .badge-repair { background: #fef3c7; color: #92400e; }
+    .badge-broken { background: #fee2e2; color: #991b1b; }
+    .badge-maint { background: #e0f2fe; color: #075985; }
+    .badge-unused { background: #f1f5f9; color: #475569; }
+    .badge-wait-disp { background: #ffedd5; color: #9a3412; }
+    .badge-disposed { background: #e2e8f0; color: #334155; }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    .badge-teal { background: #ccfbf1; color: #115e59; }
+
+    /* Sticky Section Nav */
+    .section-nav {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(241, 245, 249, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 8px 0;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .section-nav::-webkit-scrollbar { display: none; }
+    .sec-tab {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .sec-tab.active, .sec-tab:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 14px;
+      scroll-margin-top: 56px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .count-chip {
+      background: #e0f2fe;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .info-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .info-item.full { grid-column: 1 / -1; }
+    .info-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+      margin-bottom: 2px;
+    }
+    .info-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .info-val.money { color: var(--primary); font-size: 15px; font-weight: 800; }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: #cbd5e1;
+    }
+    .tl-item {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -19px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .tl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .tl-date { font-size: 12.5px; font-weight: 700; color: var(--primary); }
+    .tl-body { font-size: 13.5px; color: #1e293b; }
+    .tl-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Schedule Alert Banner */
+    .schedule-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .schedule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      flex-wrap: wrap;
+    }
+    .schedule-item.overdue { border-color: #fecaca; background: #fef2f2; }
+    .schedule-item.ok { border-color: #bbf7d0; background: #f0fdf4; }
+
+    /* Documents */
+    .doc-filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .doc-chip {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .doc-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .doc-list { display: flex; flex-direction: column; gap: 8px; }
+    .doc-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .doc-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+    .doc-info { flex: 1; min-width: 0; }
+    .doc-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .doc-sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .doc-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+
+    /* Buttons & Forms */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-teal { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border-color: #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+    .inline-form {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; font-weight: 600; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: calc(100% - 24px);
+      max-width: 420px;
+    }
+    .toast {
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .toast.ok { background: #15803d; }
+    .toast.err { background: #b91c1c; }
+
+    @media (max-width: 600px) {
+      .hero-top { flex-direction: row; }
+      .hero-img-box { width: 74px; height: 74px; }
+      .hero-title { font-size: 17px; }
+      .info-grid, .form-grid { grid-template-columns: 1fr; }
+      .doc-card { flex-wrap: wrap; }
+      .doc-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-banner">
+    <div class="top-banner-inner">
+      <div class="brand-row">
+        <img src="/static/img/logo_langbiang.jpg" alt="Logo" class="brand-logo" />
+        <div>
+          <div class="brand-gov">{{ governing_body }}</div>
+          <div class="brand-org">{{ org_name }}</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        {% if eq %}
+        <button type="button" class="top-btn" onclick="openQrModal()">📱 Mã QR</button>
+        {% endif %}
+        {% if user %}
+        <a href="/" class="top-btn">🏠 Quản trị</a>
+        {% else %}
+        <a href="/login" class="top-btn">🔐 Đăng nhập</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if not_found %}
+    <div class="card" style="text-align:center; padding:36px 20px;">
+      <div style="font-size:46px; margin-bottom:8px;">🔍</div>
+      <h2 style="margin:0 0 8px; color:var(--primary);">Không tìm thấy hồ sơ thiết bị</h2>
+      <p style="color:var(--muted); margin:0 0 16px;">Mã định danh <code>{{ equip_ref }}</code> không tồn tại hoặc đã bị xóa khỏi hệ thống.</p>
+      <a href="/" class="btn btn-primary">← Quay về trang quản lý</a>
+    </div>
+    {% else %}
+    <!-- HERO SUMMARY -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div class="hero-img-box" onclick="previewEquipmentImage()">
+          {% if eq.hinh_anh_path %}
+          <img id="heroEqImg" src="{{ eq.hinh_anh_path }}" alt="{{ eq.ten_thiet_bi }}" />
+          {% else %}
+          <span class="hero-img-placeholder">🏥</span>
+          {% endif %}
+        </div>
+        <div class="hero-info">
+          <div class="hero-code-row">
+            <span class="code-pill">{{ eq.ma_tai_san }}</span>
+            <span id="heroStatusBadge" class="badge">{{ eq.tinh_trang }}</span>
+          </div>
+          <h1 class="hero-title">{{ eq.ten_thiet_bi }}</h1>
+          <div class="hero-meta-pills">
+            <span class="meta-pill"><strong>Model:</strong> {{ eq.model or '—' }}</span>
+            <span class="meta-pill"><strong>Serial:</strong> {{ eq.so_serial or '—' }}</span>
+            <span class="meta-pill"><strong>Quản lý:</strong> {{ eq.ten_diem_tram }}{% if eq.vi_tri_su_dung %} • {{ eq.vi_tri_su_dung }}{% endif %}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng Đối soát Hồ sơ đồng bộ -->
+      <div id="reconcileStrip" style="margin-top:12px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <div style="font-size:12.5px; font-weight:700; color:var(--primary);">
+            ✅ Đối soát hồ sơ thiết bị:
+            <code id="recCodeText" style="background:#eff6ff; color:var(--primary); padding:2px 6px; border-radius:6px; border:1px solid #bfdbfe;">{{ eq.reconcile_info.reconcile_code if eq.reconcile_info else '' }}</code>
+          </div>
+          {% if can_edit %}
+          <button type="button" class="btn btn-sm btn-outline" onclick="syncThisEquipmentDossiers()">🔄 Đồng bộ hồ sơ máy này</button>
+          {% endif %}
+        </div>
+        <div id="recChecksBox" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- STICKY JUMP TABS -->
+    <nav class="section-nav">
+      <a class="sec-tab active" href="#sec-general">📋 Thông tin chung</a>
+      <a class="sec-tab" href="#sec-transfers">🔄 Điều chuyển (<span id="cntTransfers">{{ eq.lich_su_chuyen_tram | length }}</span>)</a>
+      <a class="sec-tab" href="#sec-maintenance">🔧 Bảo dưỡng &amp; Kiểm định (<span id="cntMaint">{{ eq.lich_su_bao_tri | length }}</span>)</a>
+      <a class="sec-tab" href="#sec-documents">📁 Kho tài liệu (<span id="cntDocs">{{ eq.kho_tai_lieu | length }}</span>)</a>
+    </nav>
+
+    <!-- 1. THÔNG TIN CHUNG -->
+    <section id="sec-general" class="card">
+      <div class="card-header">
+        <h2 class="card-title">📋 1. Thông tin chung thiết bị</h2>
+        <span class="count-chip">Năm {{ eq.fiscal_year }}</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Mã tài sản / Mã thiết bị</div>
+          <div class="info-val" style="font-family:Consolas,monospace; color:var(--primary);">{{ eq.ma_tai_san }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Nhóm / Chủng loại</div>
+          <div class="info-val">{{ eq.nhom_thiet_bi }}{% if eq.chung_loai %} / {{ eq.chung_loai }}{% endif %}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Model</div>
+          <div class="info-val">{{ eq.model or 'Chưa cập nhật' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Số Serial</div>
+          <div class="info-val">{{ eq.so_serial or 'Chưa cập nhật' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Hãng sản xuất</div>
+          <div class="info-val">{{ eq.hang_san_xuat or 'Chưa cập nhật' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Nước sản xuất</div>
+          <div class="info-val">{{ eq.nuoc_san_xuat or 'Chưa cập nhật' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Năm đưa vào sử dụng</div>
+          <div class="info-val">{{ eq.nam_su_dung or 'Chưa cập nhật' }}{% if eq.ngay_tiep_nhan %} (Tiếp nhận: {{ eq.ngay_tiep_nhan }}){% endif %}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Thời gian bảo hành</div>
+          <div class="info-val">{{ eq.thoi_gian_bao_hanh or '—' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Khoa / Phòng / Điểm trạm quản lý</div>
+          <div class="info-val">{{ eq.ten_diem_tram }}{% if eq.vi_tri_su_dung %} — {{ eq.vi_tri_su_dung }}{% endif %}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Cán bộ phụ trách</div>
+          <div class="info-val">{{ eq.nguoi_phu_trach or person_in_charge }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Nguyên giá (SL × Đơn giá)</div>
+          <div class="info-val money" id="valThanhTien">{{ "{:,.0f}".format(eq.thanh_tien or 0).replace(",", ".") }} VNĐ</div>
+          <div style="font-size:12px; color:var(--muted);">SL: {{ eq.so_luong }} {{ eq.don_vi_tinh }} × {{ "{:,.0f}".format(eq.don_gia or 0).replace(",", ".") }} đ</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Nguồn kinh phí &amp; Chứng từ</div>
+          <div class="info-val">{{ eq.nguon_kinh_phi or 'Chưa cập nhật' }}</div>
+          {% if eq.so_chung_tu %}<div style="font-size:12px; color:var(--muted);">Số chứng từ: {{ eq.so_chung_tu }}</div>{% endif %}
+        </div>
+        <div class="info-item">
+          <div class="info-label">Giá trị còn lại</div>
+          <div class="info-val">
+            {% if eq.co_du_lieu_khau_hao and eq.gia_tri_con_lai is not none %}
+              {{ "{:,.0f}".format(eq.gia_tri_con_lai).replace(",", ".") }} VNĐ
+            {% else %}
+              <span style="color:var(--muted); font-weight:500;">Chưa có dữ liệu khấu hao</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Tình trạng hiện tại</div>
+          <div class="info-val" id="genStatusText">{{ eq.tinh_trang }}</div>
+        </div>
+        {% if eq.ghi_chu %}
+        <div class="info-item full">
+          <div class="info-label">Ghi chú</div>
+          <div class="info-val" style="font-weight:500;">{{ eq.ghi_chu }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- 2. LỊCH SỬ BÀN GIAO & ĐIỀU CHUYỂN NỘI BỘ -->
+    <section id="sec-transfers" class="card">
+      <div class="card-header">
+        <h2 class="card-title">🔄 2. Lịch sử bàn giao &amp; điều chuyển nội bộ</h2>
+        <span class="count-chip" id="badgeTransfers">{{ eq.lich_su_chuyen_tram | length }} lượt</span>
+      </div>
+      <div id="transfersContainer"></div>
+    </section>
+
+    <!-- 3. LỊCH & NHẬT KÝ BẢO DƯỠNG, SỬA CHỮA, KIỂM ĐỊNH / HIỆU CHUẨN -->
+    <section id="sec-maintenance" class="card">
+      <div class="card-header">
+        <h2 class="card-title">🔧 3. Bảo dưỡng, sửa chữa &amp; kiểm định / hiệu chuẩn</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="count-chip" id="badgeMaint">{{ eq.lich_su_bao_tri | length }} bản ghi</span>
+          {% if can_edit %}
+          <button type="button" class="btn btn-sm btn-teal" onclick="toggleQuickMaintForm()">+ Ghi nhận mới</button>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Lịch sắp tới -->
+      <div id="upcomingScheduleBox"></div>
+
+      {% if can_edit %}
+      <form id="quickMaintForm" class="inline-form" style="display:none; margin-bottom:14px;" onsubmit="submitQuickMaint(event)">
+        <div style="font-weight:700; color:var(--primary); margin-bottom:8px;">+ Ghi nhận Bảo dưỡng / Sửa chữa / Kiểm định / Hiệu chuẩn</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Loại công việc *</label>
+            <select id="qmType">
+              <option value="Bảo dưỡng định kỳ">Bảo dưỡng định kỳ</option>
+              <option value="Sửa chữa">Sửa chữa</option>
+              <option value="Kiểm định">Kiểm định</option>
+              <option value="Hiệu chuẩn">Hiệu chuẩn</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ngày thực hiện *</label>
+            <input type="date" id="qmDate" required />
+          </div>
+          <div class="form-group">
+            <label>Lịch kỳ tiếp theo</label>
+            <input type="date" id="qmNextDate" />
+          </div>
+          <div class="form-group">
+            <label>Đơn vị thực hiện / Kiểm định</label>
+            <input type="text" id="qmVendor" placeholder="VD: Trung tâm Kiểm định / Kỹ thuật..." />
+          </div>
+          <div class="form-group">
+            <label>Số giấy chứng nhận / Tem KĐ</label>
+            <input type="text" id="qmCertNo" placeholder="VD: GCN-KD-2026/012" />
+          </div>
+          <div class="form-group">
+            <label>Kết quả</label>
+            <select id="qmResult">
+              <option value="Đạt yêu cầu">Đạt yêu cầu</option>
+              <option value="Cần theo dõi">Cần theo dõi</option>
+              <option value="Không đạt">Không đạt</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Chi phí (VNĐ)</label>
+            <input type="number" id="qmCost" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Tình trạng máy sau thực hiện</label>
+            <select id="qmStatus">
+              <option value="">-- Giữ nguyên --</option>
+              {% for st in valid_statuses %}
+              <option value="{{ st }}">{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Nội dung thực hiện *</label>
+            <textarea id="qmContent" rows="2" required placeholder="Mô tả nội dung bảo dưỡng, sửa chữa hoặc kiểm định/hiệu chuẩn..."></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Đính kèm biên bản / Phiếu kiểm định (PDF, Ảnh)</label>
+            <input type="file" id="qmFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="toggleQuickMaintForm()">Đóng</button>
+          <button type="submit" class="btn btn-sm btn-primary">Lưu nhật ký</button>
+        </div>
+      </form>
+      {% endif %}
+
+      <div id="maintenanceContainer"></div>
+    </section>
+
+    <!-- 4. KHO TÀI LIỆU ĐÍNH KÈM CỦA MÁY -->
+    <section id="sec-documents" class="card">
+      <div class="card-header">
+        <h2 class="card-title">📁 4. Kho tài liệu đính kèm của máy</h2>
+        <span class="count-chip" id="badgeDocs">{{ eq.kho_tai_lieu | length }} tệp</span>
+      </div>
+
+      <div class="doc-filter-bar" id="docFilterBar"></div>
+      <div id="documentsContainer" class="doc-list"></div>
+
+      {% if can_edit %}
+      <form id="docUploadForm" class="inline-form" onsubmit="uploadEquipmentDocs(event)">
+        <div style="font-weight:700; color:var(--primary); margin-bottom:8px;">⬆️ Tải lên tài liệu mới cho thiết bị</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Phân loại tài liệu *</label>
+            <select id="upDocType">
+              <option value="Hợp đồng">Hợp đồng</option>
+              <option value="Hóa đơn">Hóa đơn</option>
+              <option value="Biên bản bàn giao">Biên bản bàn giao</option>
+              <option value="Lý lịch máy">Lý lịch máy</option>
+              <option value="Hướng dẫn sử dụng">Hướng dẫn sử dụng</option>
+              <option value="Phiếu kiểm định / Hiệu chuẩn">Phiếu kiểm định / Hiệu chuẩn</option>
+              <option value="Tài liệu khác">Tài liệu khác</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ghi chú / Mô tả ngắn</label>
+            <input type="text" id="upDocNote" placeholder="VD: Bản scan hợp đồng mua sắm 2026..." />
+          </div>
+          <div class="form-group full">
+            <label>Chọn tệp PDF / Ảnh / Word / Excel (chọn nhiều file)</label>
+            <input type="file" id="upDocFiles" multiple required accept=".pdf,.jpg,.jpeg,.png,.bmp,.webp,.doc,.docx,.xls,.xlsx,.csv" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+          <button type="submit" class="btn btn-primary" id="btnUploadDocs">⬆️ Tải tài liệu lên</button>
+        </div>
+      </form>
+      {% else %}
+      <div style="margin-top:12px; font-size:12.5px; color:var(--muted); text-align:center;">
+        Cán bộ quản lý muốn tải lên tài liệu hoặc cập nhật nhật ký vui lòng <a href="/login" style="color:var(--primary); font-weight:600;">đăng nhập hệ thống</a>.
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+
+  <!-- MODAL: XEM TRỰC TIẾP TÀI LIỆU / ẢNH -->
+  <div id="previewModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('previewModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="previewTitle" style="color:var(--primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Xem tài liệu</strong>
+        <div style="display:flex; gap:6px;">
+          <a id="previewDownloadBtn" href="#" download class="btn btn-sm btn-teal">⬇️ Tải về</a>
+          <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('previewModal')">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="previewBody" style="text-align:center; background:#f8fafc;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MÃ QR THIẾT BỊ -->
+  {% if eq %}
+  <div id="qrModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('qrModal')">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <strong style="color:var(--primary);">📱 Mã QR Hồ sơ Thiết bị</strong>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('qrModal')">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-weight:700; font-size:15px; margin-bottom:2px;">{{ eq.ten_thiet_bi }}</div>
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Mã TS: <strong>{{ eq.ma_tai_san }}</strong> | Serial: {{ eq.so_serial or '—' }}</div>
+        <div style="display:inline-block; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff;">
+          <img src="{{ eq.qr_svg_url }}" alt="Mã QR" style="width:210px; height:210px; display:block;" />
+        </div>
+        <div style="margin-top:10px; font-size:12px; word-break:break-all; background:#f1f5f9; padding:8px; border-radius:8px; color:#334155;">
+          {{ eq.profile_url }}
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="copyProfileUrl()">📋 Sao chép link</button>
+          <a href="{{ eq.qr_svg_url }}" download="QR_{{ eq.ma_tai_san }}.svg" class="btn btn-sm btn-primary">⬇️ Tải mã QR</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="toastBox" class="toast-box"></div>
+
+  {% if eq %}
+  <script>
+    let PROFILE = {{ eq | tojson }};
+    const CAN_EDIT = {{ can_edit | tojson }};
+    let activeDocFilter = "Tất cả";
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtMoney(v) {
+      const n = Number(v || 0);
+      return Number.isNaN(n) ? "0" : n.toLocaleString("vi-VN");
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = `toast ${isErr ? "err" : "ok"}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function statusBadgeClass(st) {
+      const map = {
+        "Đang sử dụng tốt": "badge-good",
+        "Đang sử dụng nhưng cần sửa chữa": "badge-repair",
+        "Hư hỏng": "badge-broken",
+        "Đang bảo dưỡng": "badge-maint",
+        "Không còn nhu cầu sử dụng": "badge-unused",
+        "Chờ thanh lý": "badge-wait-disp",
+        "Đã thanh lý": "badge-disposed",
+      };
+      return map[st] || "badge-unused";
+    }
+
+    function fileExt(name) {
+      const m = String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+      return m ? m[1] : "";
+    }
+
+    function fileIcon(name) {
+      const ext = fileExt(name);
+      if (ext === "pdf") return "📕";
+      if (["jpg", "jpeg", "png", "bmp", "webp"].includes(ext)) return "🖼️";
+      if (["doc", "docx"].includes(ext)) return "📘";
+      if (["xls", "xlsx", "csv"].includes(ext)) return "📗";
+      return "📄";
+    }
+
+    function renderProfile() {
+      const stBadge = document.getElementById("heroStatusBadge");
+      if (stBadge) {
+        stBadge.className = "badge " + statusBadgeClass(PROFILE.tinh_trang);
+        stBadge.textContent = PROFILE.tinh_trang || "";
+      }
+      const genSt = document.getElementById("genStatusText");
+      if (genSt) genSt.textContent = PROFILE.tinh_trang || "";
+
+      renderReconcileStrip();
+      renderTransfers();
+      renderMaintenance();
+      renderDocuments();
+    }
+
+    function renderReconcileStrip() {
+      const rec = PROFILE.reconcile_info || {};
+      const codeEl = document.getElementById("recCodeText");
+      if (codeEl && rec.reconcile_code) codeEl.textContent = rec.reconcile_code;
+      const box = document.getElementById("recChecksBox");
+      if (!box) return;
+      const checks = rec.checks || [];
+      box.innerHTML = checks.map((c) => `
+        <span class="badge ${c.ok ? "badge-good" : "badge-unused"}" style="font-size:11.5px; padding:3px 9px;">
+          ${c.ok ? "✅" : "⬜"} ${esc(c.label)}
+        </span>
+      `).join("");
+    }
+
+    async function syncThisEquipmentDossiers() {
+      try {
+        const res = await fetch("/api/qr/sync-dossiers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fiscal_year: PROFILE.fiscal_year || 2026, equipment_ids: [PROFILE.id] }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không thể đồng bộ hồ sơ.");
+        showToast(`Đã đồng bộ ${data.total_links} hồ sơ vào thiết bị này!`);
+        await reloadProfile();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderTransfers() {
+      const list = PROFILE.lich_su_chuyen_tram || [];
+      document.getElementById("cntTransfers").textContent = list.length;
+      document.getElementById("badgeTransfers").textContent = `${list.length} lượt`;
+      const el = document.getElementById("transfersContainer");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">Chưa có lịch sử điều chuyển nội bộ. Thiết bị hiện đang sử dụng tại <strong>${esc(PROFILE.ten_diem_tram)}</strong>.</div>`;
+        return;
+      }
+      el.innerHTML = `<div class="timeline">` + list.map((t) => `
+        <div class="tl-item">
+          <div class="tl-head">
+            <span class="tl-date">📅 ${esc(t.thoi_gian)}</span>
+            <span class="badge badge-info">Điều chuyển</span>
+          </div>
+          <div class="tl-body">
+            Từ <strong>${esc(t.tu_diem_tram_ten)}</strong> → <strong>${esc(t.den_diem_tram_ten)}</strong>
+          </div>
+          <div class="tl-meta">
+            ${t.vi_tri_moi ? `Vị trí mới: <strong>${esc(t.vi_tri_moi)}</strong> • ` : ""}
+            ${t.nguoi_phu_trach_moi ? `Phụ trách: <strong>${esc(t.nguoi_phu_trach_moi)}</strong> • ` : ""}
+            Người thực hiện: ${esc(t.nguoi_thuc_hien)}
+            ${t.ly_do ? `<div style="margin-top:3px; color:#334155;">Lý do: ${esc(t.ly_do)}</div>` : ""}
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    function renderMaintenance() {
+      const list = PROFILE.lich_su_bao_tri || [];
+      const upcoming = PROFILE.lich_sap_toi || [];
+      document.getElementById("cntMaint").textContent = list.length;
+      document.getElementById("badgeMaint").textContent = `${list.length} bản ghi`;
+
+      // Upcoming schedule alerts
+      const upBox = document.getElementById("upcomingScheduleBox");
+      if (upcoming.length) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        upBox.innerHTML = `<div class="schedule-list">` + upcoming.slice(0, 3).map((s) => {
+          const dt = new Date(s.ngay_du_kien);
+          const diffDays = Number.isNaN(dt.getTime()) ? 999 : Math.ceil((dt - today) / 86400000);
+          let cls = "ok", tag = `Còn ${diffDays} ngày`, tagCls = "badge-good";
+          if (diffDays < 0) { cls = "overdue"; tag = `Quá hạn ${Math.abs(diffDays)} ngày`; tagCls = "badge-broken"; }
+          else if (diffDays <= 30) { cls = ""; tag = diffDays === 0 ? "Đến hạn hôm nay" : `Còn ${diffDays} ngày`; tagCls = "badge-repair"; }
+          return `
+            <div class="schedule-item ${cls}">
+              <div>
+                <div style="font-weight:700; font-size:13px; color:#0f172a;">⏰ Lịch dự kiến tiếp theo: ${esc(s.ngay_du_kien)}</div>
+                <div style="font-size:12px; color:#475569;">${esc(s.loai_cong_viec)}${s.don_vi ? " • " + esc(s.don_vi) : ""}</div>
+              </div>
+              <span class="badge ${tagCls}">${tag}</span>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      } else {
+        upBox.innerHTML = "";
+      }
+
+      const el = document.getElementById("maintenanceContainer");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">Chưa có nhật ký bảo dưỡng, sửa chữa hoặc kiểm định / hiệu chuẩn nào được ghi nhận.</div>`;
+        return;
+      }
+      el.innerHTML = `<div class="timeline">` + list.map((m) => {
+        const isCal = /kiểm định|hiệu chuẩn/i.test(m.loai_cong_viec || "");
+        const typeCls = isCal ? "badge-teal" : "badge-info";
+        const filesHtml = (m.ho_so_dinh_kem || []).map((f) => `
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:6px; margin-right:4px;"
+            onclick="previewDocument('${esc(f.url)}', '${esc(f.ten_file)}')">
+            ${fileIcon(f.ten_file)} ${esc(f.ten_file)}
+          </button>
+        `).join("");
+        return `
+          <div class="tl-item">
+            <div class="tl-head">
+              <span class="tl-date">📅 ${esc(m.ngay_bao_tri)}</span>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <span class="badge ${typeCls}">${esc(m.loai_cong_viec || "Bảo dưỡng / Sửa chữa")}</span>
+                ${m.ket_qua ? `<span class="badge ${m.ket_qua === "Không đạt" ? "badge-broken" : "badge-good"}">${esc(m.ket_qua)}</span>` : ""}
+              </div>
+            </div>
+            <div class="tl-body"><strong>${esc(m.noi_dung_sua_chua)}</strong></div>
+            <div class="tl-meta">
+              ${m.don_vi_sua_chua ? `Đơn vị: <strong>${esc(m.don_vi_sua_chua)}</strong> • ` : ""}
+              ${m.nguoi_thuc_hien ? `Người thực hiện: ${esc(m.nguoi_thuc_hien)} • ` : ""}
+              ${m.so_giay_chung_nhan ? `Số GCN/Tem: <strong>${esc(m.so_giay_chung_nhan)}</strong> • ` : ""}
+              Chi phí: <strong>${fmtMoney(m.chi_phi)} đ</strong>
+              ${m.lich_bao_duong_tiep_theo ? `<div>Kỳ tiếp theo: <strong>${esc(m.lich_bao_duong_tiep_theo)}</strong></div>` : ""}
+            </div>
+            ${filesHtml ? `<div>${filesHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    function renderDocuments() {
+      const docs = PROFILE.kho_tai_lieu || [];
+      document.getElementById("cntDocs").textContent = docs.length;
+      document.getElementById("badgeDocs").textContent = `${docs.length} tệp`;
+
+      const cats = ["Tất cả"];
+      docs.forEach((d) => {
+        const c = d.loai_tai_lieu || "Tài liệu khác";
+        if (!cats.includes(c)) cats.push(c);
+      });
+      if (!cats.includes(activeDocFilter)) activeDocFilter = "Tất cả";
+
+      document.getElementById("docFilterBar").innerHTML = cats.map((c) => `
+        <button type="button" class="doc-chip ${c === activeDocFilter ? "active" : ""}" onclick="setDocFilter('${esc(c)}')">${esc(c)}</button>
+      `).join("");
+
+      const filtered = activeDocFilter === "Tất cả" ? docs : docs.filter((d) => (d.loai_tai_lieu || "Tài liệu khác") === activeDocFilter);
+      const box = document.getElementById("documentsContainer");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty-state">Chưa có tài liệu đính kèm nào (Hợp đồng, Hóa đơn, Biên bản bàn giao, Lý lịch máy, Hướng dẫn sử dụng, Phiếu kiểm định...).</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map((d) => {
+        const targetName = d.filename || d.ten_file;
+        const ext = fileExt(targetName);
+        const previewUrl = d.preview_url || d.url;
+        const downloadUrl = d.download_url || d.url;
+        const isSyncedHtmlPreview = d.nguon === "dong_bo" && previewUrl && previewUrl.includes("/preview");
+        const canPreview = isSyncedHtmlPreview || ["pdf", "jpg", "jpeg", "png", "bmp", "webp"].includes(ext);
+        return `
+          <div class="doc-card">
+            <div class="doc-icon">${fileIcon(targetName)}</div>
+            <div class="doc-info">
+              <div class="doc-name" title="${esc(d.ten_file)}">${esc(d.ten_file)}</div>
+              <div class="doc-sub">
+                <span class="badge badge-info" style="font-size:11px; padding:1px 7px;">${esc(d.loai_tai_lieu || "Tài liệu")}</span>
+                ${d.nguon === "dong_bo" ? `<span class="badge badge-teal" style="font-size:11px; padding:1px 7px;">🔗 Đồng bộ chuẩn máy${d.doc_code ? " • " + esc(d.doc_code) : ""}</span>` : ""}
+                ${d.mo_ta ? `<span>${esc(d.mo_ta)}</span>` : ""}
+                ${d.ngay_tai ? `<span>• ${esc(d.ngay_tai)}</span>` : ""}
+              </div>
+            </div>
+            <div class="doc-actions">
+              ${canPreview ? `<button type="button" class="btn btn-sm btn-primary" onclick="previewDocument('${esc(previewUrl)}', '${esc(d.ten_file)}', '${esc(downloadUrl)}', ${isSyncedHtmlPreview ? "true" : "false"})">👁️ Xem</button>` : ""}
+              <a href="${esc(downloadUrl)}" download="${esc(targetName)}" class="btn btn-sm btn-outline">⬇️ Tải</a>
+              ${CAN_EDIT && d.can_delete ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteDoc(${d.index}, '${esc(d.ten_file)}')">🗑️</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setDocFilter(cat) {
+      activeDocFilter = cat;
+      renderDocuments();
+    }
+
+    function previewDocument(url, name, downloadUrl = "", isHtmlPreview = false) {
+      const ext = fileExt(name || url);
+      document.getElementById("previewTitle").textContent = name || "Tài liệu đính kèm";
+      const dl = document.getElementById("previewDownloadBtn");
+      dl.href = downloadUrl || url;
+      dl.setAttribute("download", name || "tai_lieu");
+      const body = document.getElementById("previewBody");
+      if (isHtmlPreview || ext === "pdf") {
+        body.innerHTML = `<iframe src="${esc(url)}" style="width:100%; height:74vh; border:none; border-radius:8px; background:#fff;"></iframe>`;
+      } else if (["jpg", "jpeg", "png", "bmp", "webp"].includes(ext)) {
+        body.innerHTML = `<img src="${esc(url)}" alt="${esc(name)}" style="max-width:100%; max-height:74vh; border-radius:8px; object-fit:contain;" />`;
+      } else {
+        body.innerHTML = `<div style="padding:28px;">Trình duyệt không hỗ trợ xem trực tiếp định dạng <strong>.${esc(ext)}</strong>. Vui lòng bấm <strong>Tải về</strong> để mở.</div>`;
+      }
+      openModal("previewModal");
+    }
+
+    function previewEquipmentImage() {
+      if (PROFILE.hinh_anh_path) {
+        previewDocument(PROFILE.hinh_anh_path, PROFILE.ten_thiet_bi + ".jpg");
+      }
+    }
+
+    function openQrModal() { openModal("qrModal"); }
+
+    async function copyProfileUrl() {
+      try {
+        await navigator.clipboard.writeText(PROFILE.profile_url);
+        showToast("Đã sao chép đường dẫn hồ sơ thiết bị!");
+      } catch {
+        showToast("Link: " + PROFILE.profile_url);
+      }
+    }
+
+    async function reloadProfile() {
+      const res = await fetch(`/api/public/equipment/${PROFILE.id}`);
+      if (res.ok) {
+        PROFILE = await res.json();
+        renderProfile();
+      }
+    }
+
+    function toggleQuickMaintForm() {
+      const f = document.getElementById("quickMaintForm");
+      if (!f) return;
+      const show = f.style.display === "none";
+      f.style.display = show ? "block" : "none";
+      if (show && !document.getElementById("qmDate").value) {
+        document.getElementById("qmDate").value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    async function submitQuickMaint(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append("thiet_bi_id", String(PROFILE.id));
+      fd.append("loai_cong_viec", document.getElementById("qmType").value);
+      fd.append("ngay_bao_tri", document.getElementById("qmDate").value);
+      fd.append("lich_bao_duong_tiep_theo", document.getElementById("qmNextDate").value);
+      fd.append("don_vi_sua_chua", document.getElementById("qmVendor").value.trim());
+      fd.append("so_giay_chung_nhan", document.getElementById("qmCertNo").value.trim());
+      fd.append("ket_qua", document.getElementById("qmResult").value);
+      fd.append("chi_phi", document.getElementById("qmCost").value || "0");
+      fd.append("trang_thai_sau_bao_tri", document.getElementById("qmStatus").value);
+      fd.append("noi_dung_sua_chua", document.getElementById("qmContent").value.trim());
+      const files = document.getElementById("qmFiles").files;
+      for (const f of files) fd.append("ho_so", f);
+
+      try {
+        const res = await fetch("/api/maintenance", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không thể lưu nhật ký.");
+        showToast("Đã ghi nhận nhật ký thành công!");
+        document.getElementById("quickMaintForm").reset();
+        document.getElementById("quickMaintForm").style.display = "none";
+        await reloadProfile();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function uploadEquipmentDocs(e) {
+      e.preventDefault();
+      const files = document.getElementById("upDocFiles").files;
+      if (!files.length) return;
+      const btn = document.getElementById("btnUploadDocs");
+      btn.disabled = true;
+      btn.textContent = "Đang tải lên...";
+      try {
+        const fd = new FormData();
+        fd.append("loai_tai_lieu", document.getElementById("upDocType").value);
+        fd.append("mo_ta", document.getElementById("upDocNote").value.trim());
+        for (const f of files) fd.append("ho_so", f);
+        const res = await fetch(`/api/equipment/${PROFILE.id}/upload-files`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Tải lên thất bại.");
+        showToast(`Đã tải lên ${files.length} tài liệu thành công!`);
+        document.getElementById("docUploadForm").reset();
+        await reloadProfile();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⬆️ Tải tài liệu lên";
+      }
+    }
+
+    async function deleteDoc(docIndex, name) {
+      if (!confirm(`Xác nhận xóa tài liệu "${name}" khỏi hồ sơ thiết bị?`)) return;
+      try {
+        const res = await fetch(`/api/equipment/${PROFILE.id}/documents/${docIndex}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không thể xóa tài liệu.");
+        showToast("Đã xóa tài liệu đính kèm.");
+        await reloadProfile();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    // Highlight active jump tab on click
+    document.querySelectorAll(".sec-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".sec-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+      });
+    });
+
+    renderProfile();
+  </script>
+  {% endif %}
+</body>
+</html>

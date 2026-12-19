@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập - {{ app_title }}</title>
+  <link rel="icon" type="image/x-icon" href="/static/img/logo_langbiang.ico" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-header">
+      <div style="margin: 0 auto 12px; width: 92px; height: 92px;">
+        <img src="/static/img/logo_langbiang.jpg" alt="Logo Trạm Y tế Phường Langbiang" style="width:92px; height:92px; object-fit:contain; border-radius:50%; box-shadow:0 4px 12px rgba(15,76,129,0.2);" />
+      </div>
+      <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:2px;">{{ governing_body }}</div>
+      <h1>{{ org_name }}</h1>
+      <p>{{ app_title }}</p>
+      <p style="margin-top:4px; font-weight:600; color:#0d9488; font-size:12.5px;">Quản lý tài sản: {{ person_in_charge }}</p>
+    </div>
+
+    <form id="loginForm" class="login-form">
+      <div class="form-group">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" name="username" required autocomplete="username" placeholder="Nhập tên đăng nhập" />
+      </div>
+      <div class="form-group">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" />
+      </div>
+      <div id="loginError" class="alert alert-error hidden"></div>
+      <button type="submit" class="btn btn-primary btn-block">Đăng nhập hệ thống</button>
+    </form>
+
+    <div class="login-footer">
+      <p>Hệ thống quản lý tập trung 3 điểm trạm • Bảo mật &amp; Mã hóa cục bộ</p>
+      <p class="text-muted">Vui lòng đăng nhập bằng tài khoản quản trị đã được thiết lập.</p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      errBox.classList.add("hidden");
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.detail || "Đăng nhập thất bại.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        window.location.href = "/";
+      } catch (err) {
+        errBox.textContent = "Không thể kết nối máy chủ. Vui lòng thử lại.";
+        errBox.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_title }} - {{ org_name }}</title>
+  <link rel="icon" type="image/x-icon" href="/static/img/logo_langbiang.ico" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-brand" style="display:flex; align-items:center; gap:10px;">
+        <img src="/static/img/logo_langbiang.jpg" alt="Logo" style="width:52px; height:52px; border-radius:50%; object-fit:contain; background:#fff; padding:2px; flex-shrink:0;" />
+        <div>
+          <div style="font-size:10px; font-weight:600; color:#bae6fd; line-height:1.25;">{{ governing_body }}</div>
+          <div class="org" style="margin-top:2px;">{{ org_name }}</div>
+          <div class="title" style="font-size:12.5px;">Quản lý TTBYT &amp; Tài sản công</div>
+          <div style="font-size:11px; color:#5eead4; margin-top:2px;">Quản lý tài sản: {{ person_in_charge }}</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">📊 Tổng quan &amp; Thống kê</button>
+        <button class="nav-item" data-view="equipment">🏥 Trang thiết bị &amp; Tài sản</button>
+        <button class="nav-item" data-view="qr-labels">🏷️ Mã QR &amp; In tem nhãn</button>
+        <button class="nav-item" data-view="circular22">📜 Thông tư 22/2026/TT-BYT</button>
+        <button class="nav-item" data-view="tc14">📋 Chỉ tiêu 14 - TTB</button>
+        <button class="nav-item" data-view="tc16">🛠️ Chỉ tiêu 16 - Bảo dưỡng</button>
+        <button class="nav-item" data-view="stations">📍 Quản lý 3 Điểm trạm</button>
+        <button class="nav-item" data-view="maintenance">🔧 Bảo trì &amp; Sửa chữa</button>
+        <button class="nav-item" data-view="disposal">♻️ Quản lý Thanh lý</button>
+        <button class="nav-item" data-view="ocr">📄 Nhập File &amp; OCR Tự động</button>
+        <button class="nav-item" data-view="vouchers">📝 Biểu mẫu &amp; Chứng từ</button>
+        <button class="nav-item" data-view="reports">📑 Báo cáo &amp; Xuất File</button>
+        <button class="nav-item" data-view="system">🛡️ Nhật ký, Tài khoản &amp; Sao lưu</button>
+        <button class="nav-item" data-view="guide">📘 Hướng dẫn sử dụng</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div><strong>{{ user.name }}</strong></div>
+        <div class="text-muted" style="color:#94a3b8;">Vai trò: {{ roles.get(user.role, user.role) }}</div>
+        <div style="margin-top:8px; display:flex; gap:6px;">
+          <button class="btn btn-sm btn-outline" onclick="openChangePasswordModal()">Đổi MK</button>
+          <button class="btn btn-sm btn-danger" onclick="logout()">Đăng xuất</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-wrap">
+      <!-- Bảng hiệu trang trọng cơ quan nhà nước -->
+      <div class="ceremonial-banner no-print">
+        <div class="ceremonial-left">
+          <img src="/static/img/logo_langbiang.jpg" alt="Logo" class="ceremonial-logo" />
+          <div>
+            <div class="ceremonial-gov">{{ governing_body }}</div>
+            <div class="ceremonial-org">{{ org_name }}</div>
+          </div>
+        </div>
+        <div class="ceremonial-right">
+          <div class="ceremonial-qh">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+          <div class="ceremonial-tn">Độc lập - Tự do - Hạnh phúc</div>
+        </div>
+      </div>
+
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">☰ Menu</button>
+          <strong id="pageHeading" style="color:var(--primary);">Tổng quan hệ thống</strong>
+        </div>
+        <div class="topbar-right" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <label for="globalYearFilter" class="text-muted" style="font-weight:600;">Năm làm việc:</label>
+          <select id="globalYearFilter" style="width:auto; min-width:110px; font-weight:700;" onchange="onGlobalYearChange()">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+          <label for="globalStationFilter" class="text-muted" style="font-weight:600;">Phạm vi xem:</label>
+          <select id="globalStationFilter" style="width:auto; min-width:210px;" onchange="onGlobalStationChange()">
+            <option value="">Tất cả 3 điểm trạm (Tổng hợp)</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Thanh công cụ Thêm mới & Chứng từ nhanh -->
+      <div class="quick-toolbar no-print">
+        <span class="quick-toolbar-label">Thao tác nhanh:</span>
+        <button class="btn btn-primary btn-sm write-only" onclick="openEquipmentModal()">+ Nhập tay thiết bị</button>
+        <button class="btn btn-teal btn-sm write-only" onclick="switchView('ocr')">📷 Tải File / Ảnh chụp (OCR)</button>
+        <button class="btn btn-outline btn-sm" onclick="openVoucherPreset('bien_ban_kiem_nhap')">📥 Biên bản kiểm nhập</button>
+        <button class="btn btn-outline btn-sm" onclick="openVoucherPreset('phieu_nhap_kho')">📄 Phiếu nhập (C30-HD)</button>
+        <button class="btn btn-outline btn-sm" onclick="openVoucherPreset('phieu_xuat_kho')">📤 Phiếu xuất (C31-HD)</button>
+        <button class="btn btn-outline btn-sm" onclick="openVoucherPreset('bien_ban_kiem_ke')">📋 Kiểm kê (C53-HD)</button>
+        <button class="btn btn-outline btn-sm" onclick="openVoucherPreset('phieu_dieu_chuyen')">🔄 Phiếu điều chuyển</button>
+        <button class="btn btn-outline btn-sm" onclick="switchView('qr-labels')">🏷️ Mã QR &amp; In tem</button>
+        <button class="btn btn-outline btn-sm" onclick="switchView('reports')">📑 Báo cáo tổng hợp</button>
+      </div>
+
+      <main class="content-area">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div id="fiscalYearBar" class="card no-print" style="margin-bottom:14px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <strong id="fyStatusLabel" style="color:var(--primary);">Kỳ làm việc năm 2026</strong>
+              <span id="fyStatusBadge" class="badge badge-success" style="margin-left:8px;">Đang mở</span>
+              <div id="fyStatusNote" class="text-muted" style="font-size:12.5px; margin-top:2px;">Dữ liệu thống kê, thiết bị, bảo dưỡng và biểu mẫu đang lọc theo năm làm việc đã chọn.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnCloseFiscalYear" class="btn btn-warning btn-sm admin-only" onclick="closeFiscalYear2026()">
+                🔒 Chốt sổ năm 2026 &amp; Chuyển kỳ 2027
+              </button>
+              <button type="button" id="btnUnlockFiscalYear" class="btn btn-outline btn-sm admin-only hidden" onclick="unlockActiveFiscalYear()">
+                🔓 Mở khóa kỳ này
+              </button>
+            </div>
+          </div>
+
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tổng hợp theo 3 Điểm trạm</h2>
+              </div>
+              <div id="stationChart" class="chart-bars"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Phân bố theo 7 Tình trạng sử dụng</h2>
+              </div>
+              <div id="statusChart" class="chart-bars"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tổng giá trị theo Nhóm tài sản</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nhóm thiết bị</th>
+                      <th class="text-right">Đầu mục</th>
+                      <th class="text-right">Tổng SL</th>
+                      <th class="text-right">Tổng nguyên giá (đ)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="groupSummaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Cảnh báo lịch bảo dưỡng (30 ngày tới)</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã TS</th>
+                      <th>Tên thiết bị</th>
+                      <th>Điểm trạm</th>
+                      <th>Ngày dự kiến</th>
+                    </tr>
+                  </thead>
+                  <tbody id="maintAlertBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- VIEW: EQUIPMENT -->
+        <section id="view-equipment" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Danh sách Trang thiết bị Y tế &amp; Tài sản</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-outline" onclick="switchView('qr-labels')">🏷️ Mã QR &amp; In tem nhãn</button>
+                <button class="btn btn-primary write-only" onclick="openEquipmentModal()">+ Thêm thiết bị mới</button>
+                <button class="btn btn-teal write-only" onclick="switchView('ocr')">📄 Nhập từ Excel / OCR</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="eqSearch" placeholder="Tìm mã TS, tên thiết bị, model, serial, số chứng từ..." oninput="loadEquipment()" />
+              <select id="eqStatusFilter" onchange="loadEquipment()">
+                <option value="">-- Tất cả 7 tình trạng --</option>
+                {% for st in valid_statuses %}
+                <option value="{{ st }}">{{ st }}</option>
+                {% endfor %}
+              </select>
+              <select id="eqGroupFilter" onchange="loadEquipment()">
+                <option value="">-- Tất cả nhóm thiết bị --</option>
+                {% for grp in equipment_groups %}
+                <option value="{{ grp }}">{{ grp }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mã TS</th>
+                    <th>Tên trang thiết bị</th>
+                    <th>Nhóm / Model</th>
+                    <th>Điểm trạm / Vị trí</th>
+                    <th class="text-right">SL</th>
+                    <th class="text-right">Đơn giá (đ)</th>
+                    <th class="text-right">Nguyên giá (đ)</th>
+                    <th>Giá trị còn lại</th>
+                    <th>Tình trạng</th>
+                    <th class="no-print">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="equipmentTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: QR & IN TEM NHÃN HÀNG LOẠT -->
+        <section id="view-qr-labels" class="view-section hidden">
+          <!-- Cấu hình IP mạng nội bộ LAN -->
+          <div class="card no-print">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🌐 Cấu hình Địa chỉ IP Mạng nội bộ (LAN) cho Mã QR</h2>
+                <div class="text-muted">Điện thoại cùng mạng Wi-Fi / LAN quét mã QR sẽ mở trực tiếp trang hồ sơ thiết bị tại địa chỉ này (không dùng localhost).</div>
+              </div>
+              <span id="lanStatusBadge" class="badge badge-good">Sẵn sàng LAN</span>
+            </div>
+
+            <div id="lanLocalhostWarn" class="hidden" style="background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 12px; border-radius:8px; margin-bottom:12px; font-size:13px;">
+              ⚠️ <strong>Cảnh báo:</strong> Địa chỉ đang là <code>localhost</code> hoặc <code>127.0.0.1</code> — điện thoại quét QR sẽ không truy cập được! Hãy chọn một IP mạng LAN bên dưới (ví dụ <code>192.168.x.x</code>) và bấm <strong>Lưu cấu hình LAN</strong>.
+            </div>
+
+            <div class="qr-config-grid">
+              <div class="form-group">
+                <label>Giao thức</label>
+                <select id="lanScheme" onchange="updateLanPreviewUrl()">
+                  <option value="http">http://</option>
+                  <option value="https">https://</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Địa chỉ IP máy chủ nội bộ (LAN) *</label>
+                <input type="text" id="lanIpInput" placeholder="VD: 192.168.1.100" oninput="updateLanPreviewUrl()" />
+              </div>
+              <div class="form-group">
+                <label>Cổng (Port)</label>
+                <input type="text" id="lanPortInput" placeholder="8000" oninput="updateLanPreviewUrl()" />
+              </div>
+              <div class="form-group" style="justify-content:flex-end;">
+                <label>&nbsp;</label>
+                <button type="button" class="btn btn-primary write-only" onclick="saveLanNetworkConfig()">💾 Lưu cấu hình LAN</button>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="text-muted" style="font-weight:600;">IP máy chủ tự động dò thấy:</span>
+                <div id="detectedIpsBox" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+              </div>
+              <div class="text-muted">
+                Link QR mẫu: <code id="lanPreviewUrl" style="color:var(--primary); font-weight:700;">http://192.168.1.100:8000/thiet-bi/1</code>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tạo mã QR hàng loạt & Chọn thiết bị -->
+          <div class="card no-print">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">⚡ Đồng Bộ Hồ Sơ, Tạo Mã QR &amp; Chọn Thiết Bị In Tem Đối Soát</h2>
+                <div class="text-muted">Tự động khớp Lý lịch máy, Quy trình SOP, Sổ theo dõi (BM-TC14-10), Hồ sơ PDF và Chứng từ vào đúng từng máy và in lên tem nhãn đối soát QR.</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary write-only" onclick="syncAllDossiersToQr()">🔄 Đồng bộ hồ sơ vào đúng từng máy</button>
+                <button type="button" class="btn btn-teal" onclick="batchGenerateQrAll()">⚡ Tạo mã QR hàng loạt (Tất cả)</button>
+                <button type="button" class="btn btn-outline" onclick="toggleQrSelectAll(true)">☑️ Chọn tất cả</button>
+                <button type="button" class="btn btn-outline" onclick="toggleQrSelectAll(false)">⬜ Bỏ chọn</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="qrSearch" placeholder="Tìm mã TS, tên thiết bị, model, serial..." oninput="loadQrEquipmentList()" />
+              <select id="qrStatusFilter" onchange="loadQrEquipmentList()">
+                <option value="">-- Tất cả tình trạng --</option>
+                {% for st in valid_statuses %}
+                <option value="{{ st }}">{{ st }}</option>
+                {% endfor %}
+              </select>
+              <select id="qrGroupFilter" onchange="loadQrEquipmentList()">
+                <option value="">-- Tất cả nhóm thiết bị --</option>
+                {% for grp in equipment_groups %}
+                <option value="{{ grp }}">{{ grp }}</option>
+                {% endfor %}
+              </select>
+              <span id="qrSelectedCounter" class="badge badge-good" style="align-self:center; padding:6px 12px;">Đã chọn: 0 thiết bị</span>
+            </div>
+
+            <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:40px; text-align:center;">
+                      <input type="checkbox" id="qrCheckAllHeader" onchange="toggleQrSelectAll(this.checked)" />
+                    </th>
+                    <th style="width:72px;">Mã QR</th>
+                    <th>Mã TS</th>
+                    <th>Tên thiết bị</th>
+                    <th>Số Serial / Model</th>
+                    <th>Khoa / Phòng / Điểm trạm</th>
+                    <th>Hồ sơ đồng bộ &amp; Đối soát</th>
+                    <th>Tình trạng</th>
+                    <th>Liên kết hồ sơ LAN</th>
+                  </tr>
+                </thead>
+                <tbody id="qrEquipmentTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tùy chỉnh kích thước tem & Xem trước in hàng loạt -->
+          <div class="card qr-print-card">
+            <div class="card-header no-print">
+              <div>
+                <h2 class="card-title">🖨️ In Tem Nhãn QR Hàng Loạt (Khổ A4 / Tùy chỉnh)</h2>
+                <div class="text-muted">Mỗi tem hiển thị: Mã QR, Tên thiết bị, Mã tài sản, Số Serial và Khoa/Phòng sử dụng.</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" onclick="printQrLabelsBrowser()">🖨️ In tem nhãn / Lưu PDF (Trình duyệt)</button>
+                <button type="button" class="btn btn-teal" onclick="downloadQrLabelsPdf()">📥 Tải file PDF tem nhãn (A4)</button>
+              </div>
+            </div>
+
+            <div class="qr-preset-bar no-print">
+              <div class="form-group" style="min-width:290px; flex:1;">
+                <label>Mẫu khổ giấy &amp; chia lưới tem nhãn</label>
+                <select id="qrLabelPreset" onchange="onQrPresetChange()">
+                  <option value="a4_3x7">A4 - 3 cột × 7 hàng (21 tem/trang • 63.5 × 38.1 mm - Chuẩn Tomy)</option>
+                  <option value="a4_2x5">A4 - 2 cột × 5 hàng (10 tem/trang • 95 × 52 mm - Tem lớn)</option>
+                  <option value="a4_3x8">A4 - 3 cột × 8 hàng (24 tem/trang • 64 × 33.8 mm - Tem gọn)</option>
+                  <option value="a4_2x4">A4 - 2 cột × 4 hàng (8 tem/trang • 95 × 66 mm - Tem siêu lớn)</option>
+                  <option value="custom">⚙️ Tùy chỉnh kích thước tem (mm × mm)</option>
+                </select>
+              </div>
+              <div id="qrCustomDimsWrap" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+                <div class="form-group" style="width:110px;">
+                  <label>Rộng (mm)</label>
+                  <input type="number" id="qrCustomW" value="70" min="35" max="195" step="0.5" oninput="renderQrLabelPreview()" />
+                </div>
+                <div class="form-group" style="width:110px;">
+                  <label>Cao (mm)</label>
+                  <input type="number" id="qrCustomH" value="42" min="22" max="140" step="0.5" oninput="renderQrLabelPreview()" />
+                </div>
+                <div class="form-group" style="width:90px;">
+                  <label>Số cột</label>
+                  <input type="number" id="qrCustomCols" value="2" min="1" max="4" step="1" oninput="renderQrLabelPreview()" />
+                </div>
+              </div>
+            </div>
+
+            <div id="qrPrintPreviewWrap" class="qr-preview-wrap">
+              <div id="qrPrintSheet" class="qr-sheet-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: STATIONS -->
+        <section id="view-stations" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Danh mục Điểm trạm (Có thể tùy chỉnh tên)</h2>
+              <button class="btn btn-primary write-only" onclick="openStationModal()">+ Thêm điểm trạm</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mã điểm trạm</th>
+                    <th>Tên điểm trạm</th>
+                    <th>Địa chỉ</th>
+                    <th>Ghi chú</th>
+                    <th class="text-right">Số đầu mục</th>
+                    <th class="text-right">Tổng SL</th>
+                    <th class="text-right">Tổng nguyên giá (đ)</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="stationTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Lịch sử điều chuyển thiết bị giữa các Điểm trạm</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Mã TS</th>
+                    <th>Tên thiết bị</th>
+                    <th>Từ điểm trạm</th>
+                    <th>Đến điểm trạm</th>
+                    <th>Vị trí / Phụ trách mới</th>
+                    <th>Lý do</th>
+                    <th>Người thực hiện</th>
+                  </tr>
+                </thead>
+                <tbody id="transferHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: MAINTENANCE -->
+        <section id="view-maintenance" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quản lý Bảo trì &amp; Sửa chữa thiết bị</h2>
+              <button class="btn btn-primary write-only" onclick="openMaintenanceModal()">+ Ghi nhận bảo trì / sửa chữa</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ngày bảo trì</th>
+                    <th>Mã TS</th>
+                    <th>Tên thiết bị</th>
+                    <th>Điểm trạm</th>
+                    <th>Nội dung sửa chữa</th>
+                    <th class="text-right">Chi phí (đ)</th>
+                    <th>Đơn vị / Người thực hiện</th>
+                    <th>Lịch bảo dưỡng tiếp</th>
+                    <th>Hồ sơ</th>
+                  </tr>
+                </thead>
+                <tbody id="maintenanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: DISPOSAL -->
+        <section id="view-disposal" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quản lý Thanh lý tài sản &amp; thiết bị</h2>
+              <button class="btn btn-warning write-only" onclick="openDisposalModal()">+ Lập hồ sơ đề xuất thanh lý</button>
+            </div>
+            <div class="tab-bar">
+              <button class="btn btn-primary" id="tabWaitDisposal" onclick="setDisposalTab('Chờ thanh lý')">Danh sách Chờ thanh lý</button>
+              <button class="btn btn-outline" id="tabDoneDisposal" onclick="setDisposalTab('Đã thanh lý')">Danh sách Đã thanh lý</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mã TS</th>
+                    <th>Tên thiết bị</th>
+                    <th>Điểm trạm</th>
+                    <th>Năm SD</th>
+                    <th class="text-right">Nguyên giá (đ)</th>
+                    <th>Lý do &amp; Tình trạng thực tế</th>
+                    <th>Đề xuất / Ngày lập</th>
+                    <th>Số QĐ / Ngày thanh lý</th>
+                    <th>Trạng thái</th>
+                    <th>Hồ sơ</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="disposalTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: OCR & IMPORT -->
+        <section id="view-ocr" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Tải nhiều file &amp; Nhận diện dữ liệu tự động (OCR Cục bộ)</h2>
+              <a href="/api/ocr/template" class="btn btn-outline">⬇ Tải file Excel mẫu nhập liệu</a>
+            </div>
+            <div class="alert alert-info">
+              <strong>Bảo mật dữ liệu y tế:</strong> Hệ thống sử dụng công nghệ OCR và đọc tài liệu chạy <strong>trực tiếp trên máy chủ nội bộ</strong>, tuyệt đối không gửi dữ liệu hay thông tin người bệnh ra dịch vụ AI bên ngoài. Hỗ trợ tải nhiều file cùng lúc: <code>.xlsx, .xls, .pdf, .docx, .jpg, .png</code>.
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Loại tài liệu</label>
+                <select id="ocrDocType">
+                  <option value="Tự động phân loại">Tự động phân loại</option>
+                  <option value="Danh sách thiết bị">Danh sách thiết bị</option>
+                  <option value="Biên bản bàn giao">Biên bản bàn giao</option>
+                  <option value="Hóa đơn mua thiết bị">Hóa đơn mua thiết bị</option>
+                  <option value="Biên bản kiểm kê">Biên bản kiểm kê</option>
+                  <option value="Quyết định thanh lý">Quyết định thanh lý</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Điểm trạm tiếp nhận mặc định</label>
+                <select id="ocrDefaultStation"></select>
+              </div>
+              <div class="form-group">
+                <label>Ngày thực hiện / tiếp nhận</label>
+                <input type="date" id="ocrNgayThucHien" />
+              </div>
+              <div class="form-group">
+                <label>Chọn nhiều tệp (Excel, PDF, Word, Ảnh chụp)</label>
+                <input type="file" id="ocrFilesInput" multiple accept=".xlsx,.xls,.pdf,.docx,.jpg,.jpeg,.png,.bmp,.webp" />
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="analyzeOcrFiles()">🔍 Phân tích &amp; Xem trước dữ liệu</button>
+          </div>
+
+          <div id="ocrPreviewCard" class="card hidden">
+            <div class="card-header">
+              <h2 class="card-title">Màn hình kiểm tra dữ liệu OCR trước khi lưu</h2>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-success" onclick="confirmOcrImport()">✔ Xác nhận &amp; Lưu vào CSDL</button>
+              </div>
+            </div>
+            <div id="ocrFileAlerts"></div>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Chọn</th>
+                    <th>Mã tài sản</th>
+                    <th>Tên thiết bị</th>
+                    <th>Nhóm</th>
+                    <th>Model / Serial</th>
+                    <th>ĐVT</th>
+                    <th>SL</th>
+                    <th>Đơn giá</th>
+                    <th>Số chứng từ</th>
+                    <th>Cảnh báo trùng</th>
+                  </tr>
+                </thead>
+                <tbody id="ocrPreviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Lịch sử chứng từ / hồ sơ đã tải lên</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Tên tệp gốc</th>
+                    <th>Phân loại</th>
+                    <th>Số chứng từ</th>
+                    <th>Cảnh báo TT bệnh nhân</th>
+                    <th>Người tải</th>
+                  </tr>
+                </thead>
+                <tbody id="documentsHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: VOUCHERS (BIỂU MẪU & CHỨNG TỪ) -->
+        <section id="view-vouchers" class="view-section hidden">
+          <div class="card no-print">
+            <div class="card-header">
+              <h2 class="card-title">Lập Biểu mẫu &amp; Chứng từ lưu hồ sơ (Thông tư 107/2017/TT-BTC)</h2>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Loại biểu mẫu / chứng từ</label>
+                <select id="voucherTypeSelect" onchange="loadVoucherPreview()">
+                  {% for key, info in voucher_templates.items() %}
+                  <option value="{{ key }}">{{ info.title }} ({{ info.mau_so }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group"><label>Số phiếu / Số biên bản</label><input type="text" id="vcSoPhieu" placeholder="Tự động nếu để trống" /></div>
+              <div class="form-group"><label>Ngày lập (ngày/tháng/năm thực hiện)</label><input type="date" id="vcNgayLap" onchange="loadVoucherPreview()" /></div>
+              <div class="form-group"><label>Người lập phiếu</label><input type="text" id="vcNguoiLap" value="{{ person_in_charge }}" /></div>
+              <div class="form-group"><label>Bên giao / Đơn vị cung cấp</label><input type="text" id="vcBenGiao" placeholder="VD: Khoa Dược - TTB / Nhà cung cấp" /></div>
+              <div class="form-group"><label>Bên nhận / Bộ phận sử dụng</label><input type="text" id="vcBenNhan" placeholder="VD: Điểm y tế Lát / Phòng khám" /></div>
+            </div>
+            <div class="form-group"><label>Nội dung / Lý do lập chứng từ</label><input type="text" id="vcLyDo" placeholder="VD: Kiểm nhập thiết bị y tế, cấp phát sử dụng hoặc kiểm kê định kỳ" /></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="loadVoucherPreview()">👁 Cập nhật xem trước</button>
+              <button class="btn btn-danger" onclick="exportVoucher('pdf')">⬇ Xuất PDF lưu hồ sơ</button>
+              <button class="btn btn-primary" onclick="exportVoucher('docx')">⬇ Xuất Word (.docx)</button>
+              <button class="btn btn-success" onclick="exportVoucher('xlsx')">⬇ Xuất Excel (.xlsx)</button>
+              <button class="btn btn-outline" onclick="printVoucherForm()">🖨 In chứng từ</button>
+            </div>
+          </div>
+
+          <div class="card" id="voucherPreviewCard">
+            <div id="voucherHeaderBox" style="margin-bottom:14px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead id="voucherPreviewHead"></thead>
+                <tbody id="voucherPreviewBody"></tbody>
+              </table>
+            </div>
+            <div id="voucherFooterBox" style="margin-top:16px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: REPORTS -->
+        <section id="view-reports" class="view-section hidden">
+          <div class="card no-print">
+            <div class="card-header">
+              <h2 class="card-title">Báo cáo tổng hợp &amp; Xuất biểu mẫu</h2>
+            </div>
+            <div class="filter-bar">
+              <select id="reportTypeSelect" onchange="loadReportPreview()">
+                {% for key, label in report_titles.items() %}
+                <option value="{{ key }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+              <select id="reportStatusFilter" onchange="loadReportPreview()">
+                <option value="">-- Tất cả tình trạng --</option>
+                {% for st in valid_statuses %}
+                <option value="{{ st }}">{{ st }}</option>
+                {% endfor %}
+              </select>
+              <input type="date" id="reportDocDate" title="Ngày lập báo cáo" onchange="loadReportPreview()" style="width:auto;" />
+              <div class="btn-group">
+                <button class="btn btn-success" onclick="exportReport('xlsx')">⬇ Xuất Excel</button>
+                <button class="btn btn-danger" onclick="exportReport('pdf')">⬇ Xuất PDF</button>
+                <button class="btn btn-primary" onclick="exportReport('docx')">⬇ Xuất Word</button>
+                <button class="btn btn-outline" onclick="printReportForm()">🖨 In biểu mẫu</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="reportPreviewCard">
+            <div id="reportHeaderBox" style="margin-bottom:14px;"></div>
+            <div class="table-wrap">
+              <table id="reportPreviewTable">
+                <thead id="reportPreviewHead"></thead>
+                <tbody id="reportPreviewBody"></tbody>
+              </table>
+            </div>
+            <div id="reportSummaryBox" style="margin-top:14px; font-weight:600;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: SYSTEM -->
+        <section id="view-system" class="view-section hidden">
+          <div class="grid-2 admin-only" id="backupAndUsersSection">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Sao lưu &amp; Khôi phục dữ liệu</h2>
+              </div>
+              <p class="text-muted">Tạo bản sao lưu toàn bộ cơ sở dữ liệu SQLite và hồ sơ đính kèm (.zip có kiểm tra toàn vẹn SHA-256).</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                <a href="/api/backup/download" class="btn btn-primary">⬇ Tải bản sao lưu (.zip)</a>
+              </div>
+              <div class="form-group">
+                <label>Khôi phục từ tệp sao lưu (.zip)</label>
+                <input type="file" id="restoreFileInput" accept=".zip" />
+              </div>
+              <button class="btn btn-warning" onclick="restoreBackup()">♻ Khôi phục dữ liệu</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Quản lý Tài khoản &amp; Phân quyền</h2>
+                <button class="btn btn-primary btn-sm" onclick="openUserModal()">+ Tạo tài khoản</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tài khoản</th>
+                      <th>Họ tên</th>
+                      <th>Vai trò</th>
+                      <th>Trạng thái</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Lịch sử nhập liệu &amp; chỉnh sửa hệ thống (Audit Log)</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Người thực hiện</th>
+                    <th>Hành động</th>
+                    <th>Đối tượng</th>
+                    <th>Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: GUIDE -->
+        <section id="view-guide" class="view-section hidden">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:12px;">Hướng dẫn sử dụng Hệ thống Quản lý TTBYT &amp; Tài sản</h2>
+            <ol style="padding-left:20px; line-height:1.8;">
+              <li><strong>Chọn phạm vi 3 điểm trạm:</strong> Sử dụng bộ lọc <em>"Phạm vi xem"</em> ở thanh trên cùng để xem tổng hợp cả 3 điểm trạm hoặc xem riêng từng Điểm trạm 1, 2, 3.</li>
+              <li><strong>Tùy chỉnh tên Điểm trạm &amp; Điều chuyển:</strong> Vào mục <em>Quản lý 3 Điểm trạm</em> để đổi tên điểm trạm hoặc thêm điểm trạm mới. Để chuyển thiết bị sang điểm trạm khác, nhấn nút <em>Chuyển trạm</em> tại dòng thiết bị — hệ thống tự động lưu lịch sử điều chuyển.</li>
+              <li><strong>Thêm &amp; Quản lý Thiết bị:</strong> Nhấn <em>+ Thêm thiết bị mới</em> để nhập đủ 23 thông tin. Hệ thống tự động tính <strong>Thành tiền = Số lượng × Đơn giá</strong>. Chỉ nhập tỷ lệ hao mòn / giá trị còn lại khi có căn cứ thực tế; hệ thống không tự tính giá trị còn lại khi chưa có dữ liệu.</li>
+              <li><strong>Nhập dữ liệu từ Excel cũ, Word, PDF hoặc Ảnh chụp (OCR):</strong> Vào mục <em>Nhập File &amp; OCR Tự động</em>, chọn nhiều file cùng lúc, kiểm tra kết quả trên màn hình xem trước (cảnh báo trùng mã tài sản, trùng chứng từ, cảnh báo thông tin bệnh nhân) trước khi bấm <em>Xác nhận &amp; Lưu</em>.</li>
+              <li><strong>Bảo trì &amp; Thanh lý:</strong> Ghi nhận lịch sử sửa chữa kèm chi phí và lịch bảo dưỡng tiếp theo tại mục <em>Bảo trì &amp; Sửa chữa</em>. Lập đề xuất và phê duyệt thanh lý tại mục <em>Quản lý Thanh lý</em>. Thiết bị đã xác nhận không thể xóa tùy ý để đảm bảo an toàn dữ liệu tài sản công.</li>
+              <li><strong>Báo cáo &amp; Sao lưu:</strong> Xuất 9 loại báo cáo chuẩn ra Excel, PDF, Word hoặc in trực tiếp tại mục <em>Báo cáo &amp; Xuất File</em>. Quản trị viên nên định kỳ tải bản sao lưu <code>.zip</code> tại mục <em>Nhật ký, Tài khoản &amp; Sao lưu</em>.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- VIEW: THONG TU 22/2026/TT-BYT (ĐỂ RIÊNG QUẢN LÝ & ĐỐI CHIẾU) -->
+        <section id="view-circular22" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Thông tư số 22/2026/TT-BYT (Hiệu lực từ 01/07/2026)</h2>
+                <div class="text-muted" style="margin-top:4px;">
+                  Hướng dẫn danh mục máy móc, thiết bị cơ bản phục vụ hoạt động chuyên môn của Trạm Y tế xã, phường, đặc khu (thay thế Thông tư 28/2020/TT-BYT).
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-outline" onclick="openCircular22TextModal()">📖 Xem văn bản Thông tư</button>
+                <button class="btn btn-teal" onclick="exportCircular22Excel()">📥 Xuất Excel đối chiếu</button>
+              </div>
+            </div>
+
+            <div id="c22KpiGrid" class="kpi-grid" style="margin-bottom:12px;"></div>
+            <div style="background:#e2e8f0; border-radius:999px; height:12px; overflow:hidden; margin-bottom:6px;">
+              <div id="c22ProgressBar" style="height:100%; width:0%; background:linear-gradient(90deg, #0d9488, #16a34a); transition:width 0.3s;"></div>
+            </div>
+            <div id="c22ProgressLabel" class="text-muted" style="margin-bottom:6px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Tổng hợp theo 10 Nhóm chuyên môn (Nhấn vào nhóm để lọc nhanh)</h3>
+              <button class="btn btn-sm btn-outline" onclick="filterCircular22Group('')">Hiện tất cả 10 nhóm</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nhóm</th>
+                    <th>Tên nhóm máy móc, thiết bị</th>
+                    <th class="text-right">Quy định (Loại)</th>
+                    <th class="text-right">Trạm đã có</th>
+                    <th class="text-right">Chưa có</th>
+                    <th class="text-right">Tỷ lệ đạt</th>
+                  </tr>
+                </thead>
+                <tbody id="c22GroupTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Danh mục chi tiết 155 loại máy móc, thiết bị theo Thông tư 22/2026/TT-BYT</h3>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="c22Search" placeholder="Tìm theo STT, tên thiết bị trong Thông tư hoặc tên thiết bị tại trạm..." oninput="renderCircular22Items()" />
+              <select id="c22GroupFilter" onchange="renderCircular22Items()">
+                <option value="">-- Tất cả 10 nhóm --</option>
+                <option value="I">I. Y, dược cổ truyền</option>
+                <option value="II">II. Khám, nội khoa tổng quát</option>
+                <option value="III">III. Sản khoa</option>
+                <option value="IV">IV. Nhi khoa</option>
+                <option value="V">V. Cấp cứu, tiểu phẫu</option>
+                <option value="VI">VI. Xét nghiệm, phân tích, chẩn đoán</option>
+                <option value="VII">VII. Phục hồi chức năng</option>
+                <option value="VIII">VIII. Kiểm soát nhiễm khuẩn</option>
+                <option value="IX">IX. Máy móc, thiết bị khác</option>
+                <option value="X">X. Công nghệ thông tin &amp; Chuyển đổi số</option>
+              </select>
+              <select id="c22StatusFilter" onchange="renderCircular22Items()">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="Đã có">Đã có tại trạm</option>
+                <option value="Chưa có">Chưa có / Còn thiếu</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:54px;">STT</th>
+                    <th style="width:65px;">Nhóm</th>
+                    <th>Tên máy móc, thiết bị theo Thông tư 22/2026</th>
+                    <th style="width:85px;">ĐVT</th>
+                    <th style="width:110px;">Trạng thái</th>
+                    <th>Thiết bị hiện có tại Trạm (đối chiếu)</th>
+                    <th class="text-right" style="width:75px;">Tổng SL</th>
+                    <th class="no-print" style="width:120px;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="c22ItemsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CHỈ TIÊU 14 - TTB -->
+        <section id="view-tc14" class="view-section hidden">
+          <div class="card no-print" style="margin-bottom:14px;">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <h2 class="card-title">Chỉ tiêu 14 - Trang thiết bị y tế (TTB)</h2>
+                <div class="text-muted" style="margin-top:3px;">
+                  Danh sách biểu mẫu chuẩn từ thư mục CHỈ TIÊU 14 TTB — nhập liệu trực tiếp, tự động lưu &amp; xuất/in đúng định dạng gốc.
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span id="tc14CountBadge" class="badge badge-info">0 biểu mẫu</span>
+                <button class="btn btn-outline btn-sm" onclick="switchView('tc16')">Chuyển sang Chỉ tiêu 16 - Bảo dưỡng →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tc-workspace">
+            <aside class="tc-sidebar no-print">
+              <div class="tc-sidebar-controls">
+                <input type="text" id="tc14Search" placeholder="Tìm mã biểu mẫu, tên thiết bị..." oninput="renderTieuChiList('tc14')" />
+                <select id="tc14GroupFilter" onchange="renderTieuChiList('tc14')">
+                  <option value="">-- Tất cả nhóm biểu mẫu --</option>
+                </select>
+              </div>
+              <div id="tc14FormList" class="tc-form-list"></div>
+            </aside>
+
+            <div class="tc-editor-wrap">
+              <div class="tc-editor-toolbar no-print">
+                <div class="tc-editor-meta">
+                  <strong id="tc14ActiveCode" class="tc-code-pill">--</strong>
+                  <span id="tc14ActiveTitle" class="tc-active-title">Chọn một biểu mẫu bên trái để xem &amp; nhập liệu</span>
+                </div>
+                <div class="tc-editor-actions">
+                  <input type="date" id="tc14DocDate" title="Ngày/tháng/năm lập biểu mẫu" onchange="onTieuChiDocDateChange('tc14', this.value)" style="width:auto; padding:3px 6px; font-size:12.5px;" />
+                  <span id="tc14SaveStatus" class="tc-save-status">Sẵn sàng</span>
+                  <button class="btn btn-teal btn-sm" id="tc14ExportBtn" onclick="exportTieuChiDocx('tc14')" disabled>📥 Xuất Word (.docx)</button>
+                  <button class="btn btn-primary btn-sm" id="tc14PrintBtn" onclick="printTieuChiForm('tc14')" disabled>🖨️ In biểu mẫu</button>
+                  <button class="btn btn-outline btn-sm write-only" id="tc14ResetBtn" onclick="resetTieuChiForm('tc14')" disabled>↺ Khôi phục gốc</button>
+                </div>
+              </div>
+              <div id="tc14EditorPaper" class="tc-editor-paper">
+                <div class="tc-empty-state">Chọn một biểu mẫu ở danh sách bên trái để bắt đầu nhập liệu.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CHỈ TIÊU 16 - BẢO DƯỠNG -->
+        <section id="view-tc16" class="view-section hidden">
+          <div class="card no-print" style="margin-bottom:14px;">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <h2 class="card-title">Chỉ tiêu 16 - Bảo trì, Bảo dưỡng &amp; Sửa chữa</h2>
+                <div class="text-muted" style="margin-top:3px;">
+                  Danh sách biểu mẫu chuẩn từ thư mục CHỈ TIÊU 16 BẢO DƯỠNG — nhập liệu, theo dõi, tự động lưu &amp; xuất/in đúng định dạng gốc.
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span id="tc16CountBadge" class="badge badge-info">0 biểu mẫu</span>
+                <button class="btn btn-outline btn-sm" onclick="switchView('tc14')">← Chuyển sang Chỉ tiêu 14 - TTB</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tc-workspace">
+            <aside class="tc-sidebar no-print">
+              <div class="tc-sidebar-controls">
+                <input type="text" id="tc16Search" placeholder="Tìm mã biểu mẫu, tên biểu mẫu..." oninput="renderTieuChiList('tc16')" />
+              </div>
+              <div id="tc16FormList" class="tc-form-list"></div>
+            </aside>
+
+            <div class="tc-editor-wrap">
+              <div class="tc-editor-toolbar no-print">
+                <div class="tc-editor-meta">
+                  <strong id="tc16ActiveCode" class="tc-code-pill">--</strong>
+                  <span id="tc16ActiveTitle" class="tc-active-title">Chọn một biểu mẫu bên trái để xem &amp; nhập liệu</span>
+                </div>
+                <div class="tc-editor-actions">
+                  <input type="date" id="tc16DocDate" title="Ngày/tháng/năm lập biểu mẫu" onchange="onTieuChiDocDateChange('tc16', this.value)" style="width:auto; padding:3px 6px; font-size:12.5px;" />
+                  <span id="tc16SaveStatus" class="tc-save-status">Sẵn sàng</span>
+                  <button class="btn btn-teal btn-sm" id="tc16ExportBtn" onclick="exportTieuChiDocx('tc16')" disabled>📥 Xuất Word (.docx)</button>
+                  <button class="btn btn-primary btn-sm" id="tc16PrintBtn" onclick="printTieuChiForm('tc16')" disabled>🖨️ In biểu mẫu</button>
+                  <button class="btn btn-outline btn-sm write-only" id="tc16ResetBtn" onclick="resetTieuChiForm('tc16')" disabled>↺ Khôi phục gốc</button>
+                </div>
+              </div>
+              <div id="tc16EditorPaper" class="tc-editor-paper">
+                <div class="tc-empty-state">Chọn một biểu mẫu ở danh sách bên trái để bắt đầu nhập liệu.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: EQUIPMENT FORM -->
+  <div id="equipmentModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="eqModalTitle">Thêm trang thiết bị mới</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('equipmentModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="equipmentForm">
+          <input type="hidden" id="eqId" />
+          <div class="grid-3">
+            <div class="form-group"><label>Mã tài sản *</label><input type="text" id="eqMa" required /></div>
+            <div class="form-group"><label>Tên trang thiết bị *</label><input type="text" id="eqTen" required /></div>
+            <div class="form-group">
+              <label>Nhóm thiết bị</label>
+              <select id="eqNhom">
+                {% for grp in equipment_groups %}
+                <option value="{{ grp }}">{{ grp }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group"><label>Chủng loại</label><input type="text" id="eqChungLoai" /></div>
+            <div class="form-group"><label>Hãng sản xuất</label><input type="text" id="eqHang" /></div>
+            <div class="form-group"><label>Model</label><input type="text" id="eqModel" /></div>
+            <div class="form-group"><label>Số serial</label><input type="text" id="eqSerial" /></div>
+            <div class="form-group"><label>Nước sản xuất</label><input type="text" id="eqNuoc" /></div>
+            <div class="form-group"><label>Đơn vị tính</label><input type="text" id="eqDvt" value="Cái" /></div>
+            <div class="form-group"><label>Số lượng *</label><input type="number" id="eqSoLuong" step="any" min="0" value="1" oninput="recalcThanhTien()" required /></div>
+            <div class="form-group"><label>Đơn giá (VNĐ) *</label><input type="number" id="eqDonGia" step="any" min="0" value="0" oninput="recalcThanhTien()" required /></div>
+            <div class="form-group"><label>Thành tiền (Tự động tính)</label><input type="text" id="eqThanhTienPreview" readonly style="background:#f8fafc; font-weight:700;" /></div>
+            <div class="form-group">
+              <label>Nguồn kinh phí</label>
+              <select id="eqNguon">
+                <option value="">-- Chọn nguồn --</option>
+                {% for fs in funding_sources %}
+                <option value="{{ fs }}">{{ fs }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group"><label>Số chứng từ mua sắm</label><input type="text" id="eqChungTu" /></div>
+            <div class="form-group"><label>Ngày tiếp nhận</label><input type="date" id="eqNgayTiepNhan" /></div>
+            <div class="form-group"><label>Năm đưa vào sử dụng</label><input type="number" id="eqNamSuDung" min="1980" max="2100" /></div>
+            <div class="form-group"><label>Điểm trạm đang quản lý *</label><select id="eqDiemTram" required></select></div>
+            <div class="form-group"><label>Vị trí sử dụng</label><input type="text" id="eqViTri" /></div>
+            <div class="form-group"><label>Người phụ trách</label><input type="text" id="eqPhuTrach" /></div>
+            <div class="form-group"><label>Thời gian bảo hành</label><input type="text" id="eqBaoHanh" placeholder="VD: 12 tháng / 12-2027" /></div>
+            <div class="form-group">
+              <label>Tình trạng sử dụng *</label>
+              <select id="eqTinhTrang" required>
+                {% for st in valid_statuses %}
+                <option value="{{ st }}">{{ st }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:6px;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="eqHasDep" style="width:auto;" onchange="toggleDepFields()" />
+              Có dữ liệu khấu hao / hao mòn (Chỉ nhập khi có căn cứ)
+            </label>
+            <div id="depFieldsBox" class="grid-2 hidden" style="margin-top:10px;">
+              <div class="form-group"><label>Tỷ lệ hao mòn (%/năm)</label><input type="number" id="eqTyLeHaoMon" step="any" min="0" max="100" /></div>
+              <div class="form-group"><label>Hoặc Giá trị còn lại nhập trực tiếp (VNĐ)</label><input type="number" id="eqGiaTriConLai" step="any" min="0" /></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="form-group"><label>Hình ảnh thiết bị</label><input type="file" id="eqImageFile" accept="image/*" /></div>
+            <div class="form-group"><label>Hồ sơ, hóa đơn đính kèm (nhiều file)</label><input type="file" id="eqAttachFiles" multiple accept=".pdf,.docx,.xlsx,.xls,.jpg,.jpeg,.png" /></div>
+          </div>
+          <div class="form-group"><label>Ghi chú</label><textarea id="eqGhiChu" rows="2"></textarea></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('equipmentModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="saveEquipment()">Lưu thiết bị</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Chi tiết Trang thiết bị</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('detailModal')">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('detailModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER -->
+  <div id="transferModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h3>Điều chuyển thiết bị giữa các Điểm trạm</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('transferModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="trEqId" />
+        <p id="trEqLabel" style="font-weight:600;"></p>
+        <div class="form-group"><label>Điểm trạm đích *</label><select id="trDestStation"></select></div>
+        <div class="form-group"><label>Vị trí sử dụng mới</label><input type="text" id="trNewLoc" /></div>
+        <div class="form-group"><label>Người phụ trách mới</label><input type="text" id="trNewPic" /></div>
+        <div class="form-group"><label>Lý do điều chuyển</label><textarea id="trReason" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('transferModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitTransfer()">Xác nhận điều chuyển</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STATION -->
+  <div id="stationModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 id="stModalTitle">Điểm trạm</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('stationModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="stId" />
+        <div class="form-group"><label>Mã điểm trạm *</label><input type="text" id="stCode" /></div>
+        <div class="form-group"><label>Tên điểm trạm *</label><input type="text" id="stName" /></div>
+        <div class="form-group"><label>Địa chỉ</label><input type="text" id="stAddr" /></div>
+        <div class="form-group"><label>Ghi chú</label><textarea id="stNote" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('stationModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="saveStation()">Lưu điểm trạm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MAINTENANCE -->
+  <div id="maintenanceModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3>Ghi nhận Bảo trì / Sửa chữa</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('maintenanceModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Thiết bị *</label><select id="mtEqId"></select></div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Loại công việc *</label>
+            <select id="mtWorkType">
+              <option value="Bảo dưỡng định kỳ">Bảo dưỡng định kỳ</option>
+              <option value="Sửa chữa">Sửa chữa</option>
+              <option value="Kiểm định">Kiểm định</option>
+              <option value="Hiệu chuẩn">Hiệu chuẩn</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Ngày thực hiện *</label><input type="date" id="mtDate" /></div>
+          <div class="form-group"><label>Chi phí (VNĐ)</label><input type="number" id="mtCost" min="0" value="0" /></div>
+          <div class="form-group"><label>Đơn vị thực hiện / Kiểm định</label><input type="text" id="mtVendor" /></div>
+          <div class="form-group"><label>Người thực hiện</label><input type="text" id="mtPerson" /></div>
+          <div class="form-group"><label>Lịch bảo dưỡng / kiểm định tiếp theo</label><input type="date" id="mtNextDate" /></div>
+          <div class="form-group"><label>Số giấy chứng nhận / Tem KĐ (nếu có)</label><input type="text" id="mtCertNo" placeholder="VD: GCN-KD-2026/01" /></div>
+          <div class="form-group">
+            <label>Kết quả thực hiện</label>
+            <select id="mtResult">
+              <option value="">-- Không ghi --</option>
+              <option value="Đạt yêu cầu">Đạt yêu cầu</option>
+              <option value="Cần theo dõi">Cần theo dõi</option>
+              <option value="Không đạt">Không đạt</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cập nhật tình trạng thiết bị sau thực hiện</label>
+            <select id="mtAfterStatus">
+              <option value="">-- Giữ nguyên --</option>
+              {% for st in valid_statuses %}
+              <option value="{{ st }}">{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Nội dung thực hiện *</label><textarea id="mtContent" rows="2"></textarea></div>
+        <div class="form-group"><label>Hồ sơ / Phiếu kiểm định đính kèm (nhiều file)</label><input type="file" id="mtFiles" multiple /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('maintenanceModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="saveMaintenance()">Lưu bảo trì</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DISPOSAL -->
+  <div id="disposalModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <h3>Lập hồ sơ Thanh lý tài sản</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('disposalModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Thiết bị đề xuất thanh lý *</label><select id="dpEqId"></select></div>
+        <div class="form-group"><label>Lý do thanh lý *</label><textarea id="dpReason" rows="2"></textarea></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Tình trạng thực tế</label><input type="text" id="dpActualState" /></div>
+          <div class="form-group"><label>Đề xuất thanh lý</label><input type="text" id="dpProposal" placeholder="VD: Bán phế liệu / Tiêu hủy" /></div>
+          <div class="form-group"><label>Ngày lập đề xuất</label><input type="date" id="dpPropDate" /></div>
+          <div class="form-group"><label>Ngày phê duyệt (nếu đã duyệt)</label><input type="date" id="dpApproveDate" /></div>
+          <div class="form-group"><label>Số quyết định thanh lý</label><input type="text" id="dpDecisionNo" /></div>
+          <div class="form-group"><label>Ngày thanh lý</label><input type="date" id="dpDoneDate" /></div>
+        </div>
+        <div class="form-group"><label>Hồ sơ thanh lý đính kèm (nhiều file)</label><input type="file" id="dpFiles" multiple /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('disposalModal')">Hủy</button>
+        <button class="btn btn-warning" onclick="saveDisposal()">Lưu hồ sơ thanh lý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: APPROVE DISPOSAL -->
+  <div id="approveDisposalModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>Phê duyệt Quyết định Thanh lý</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('approveDisposalModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="apDispId" />
+        <div class="form-group"><label>Số quyết định thanh lý *</label><input type="text" id="apDecisionNo" required /></div>
+        <div class="form-group"><label>Ngày phê duyệt *</label><input type="date" id="apApproveDate" required /></div>
+        <div class="form-group"><label>Ngày thanh lý *</label><input type="date" id="apDoneDate" required /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('approveDisposalModal')">Hủy</button>
+        <button class="btn btn-success" onclick="submitApproveDisposal()">Phê duyệt hoàn tất</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER -->
+  <div id="userModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>Tạo tài khoản người dùng</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('userModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Tên đăng nhập *</label><input type="text" id="usrUsername" /></div>
+        <div class="form-group"><label>Họ và tên *</label><input type="text" id="usrFullName" /></div>
+        <div class="form-group"><label>Mật khẩu *</label><input type="password" id="usrPassword" /></div>
+        <div class="form-group">
+          <label>Vai trò *</label>
+          <select id="usrRole">
+            <option value="viewer">Nhân viên điểm trạm (Chỉ xem)</option>
+            <option value="manager">Cán bộ quản lý tài sản / Kế toán</option>
+            <option value="admin">Quản trị viên (Trưởng trạm)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('userModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="saveUser()">Tạo tài khoản</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PASSWORD -->
+  <div id="changePwdModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Đổi mật khẩu</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('changePwdModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Mật khẩu hiện tại *</label><input type="password" id="oldPwd" /></div>
+        <div class="form-group"><label>Mật khẩu mới (tối thiểu 6 ký tự) *</label><input type="password" id="newPwd" /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('changePwdModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="submitChangePassword()">Cập nhật mật khẩu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CIRCULAR 22 MAPPING -->
+  <div id="circular22MapModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-header">
+        <h3 id="c22MapModalTitle">Đối chiếu &amp; Ghép thiết bị theo TT 22/2026/TT-BYT</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('circular22MapModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="c22MapStt" />
+        <div id="c22MapItemInfo" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:12px;"></div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Chế độ đối chiếu</label>
+            <select id="c22MapMode" onchange="onC22ModeChange()">
+              <option value="auto">Tự động đối chiếu từ danh sách thiết bị</option>
+              <option value="da_co">Đánh dấu ĐÃ CÓ (chọn thiết bị / nhập SL)</option>
+              <option value="chua_co">Đánh dấu CHƯA CÓ (bỏ qua gợi ý tự động)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Số lượng bổ sung ngoài phần mềm (nếu chưa nhập vào kho)</label>
+            <input type="number" id="c22MapExtraQty" min="0" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Ghi chú theo dõi</label>
+          <input type="text" id="c22MapNote" placeholder="VD: Đang dùng chung 1 máy, đề xuất mua bổ sung năm 2027..." />
+        </div>
+
+        <div id="c22MapEqPickerWrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <label style="font-size:12.5px; font-weight:600; color:#334155;">Chọn thiết bị tại Trạm thuộc loại này (chế độ ĐÃ CÓ):</label>
+            <input type="text" id="c22MapEqSearch" placeholder="Lọc nhanh tên / mã thiết bị..." oninput="renderC22EqPicker()" style="max-width:260px;" />
+          </div>
+          <div id="c22MapEqList" style="max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px; background:#fff;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('circular22MapModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="saveCircular22Mapping()">Lưu đối chiếu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CIRCULAR 22 LEGAL TEXT -->
+  <div id="circular22TextModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header">
+        <h3>Thông tư số 22/2026/TT-BYT ngày 29/06/2026 của Bộ Y tế</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('circular22TextModal')">✕</button>
+      </div>
+      <div class="modal-body" id="c22TextBody" style="max-height:70vh; overflow-y:auto; line-height:1.65;"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('circular22TextModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GHÉP & ĐỐI SOÁT HỒ SƠ ĐÚNG THIẾT BỊ -->
+  <div id="qrDossierSyncModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header">
+        <h3 id="qrDsModalTitle">🔗 Đồng bộ &amp; Ghép hồ sơ vào đúng thiết bị</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('qrDossierSyncModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="qrDsEquipId" />
+        <div id="qrDsEquipInfo" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input type="text" id="qrDsSearch" placeholder="Tìm nhanh tên hồ sơ, Lý lịch, SOP, Sổ theo dõi, số chứng từ..." oninput="renderDossierCatalogPicker()" style="flex:1; min-width:220px;" />
+          <select id="qrDsCatFilter" onchange="renderDossierCatalogPicker()" style="width:auto; min-width:220px;">
+            <option value="">-- Tất cả nhóm hồ sơ (TC14 &amp; TC16) --</option>
+            <option value="Chỉ tiêu 14 • Lý lịch máy (LL-TTBYT)">Chỉ tiêu 14 • Lý lịch máy (LL-TTBYT)</option>
+            <option value="Chỉ tiêu 14 • Quy trình vận hành (SOP)">Chỉ tiêu 14 • Quy trình vận hành (SOP)</option>
+            <option value="Chỉ tiêu 14 • Sổ theo dõi sử dụng (BM-TC14-10)">Chỉ tiêu 14 • Sổ theo dõi sử dụng (BM-TC14-10)</option>
+            <option value="Chỉ tiêu 14 • Phân công vận hành (BM-TC14-07)">Chỉ tiêu 14 • Phân công vận hành (BM-TC14-07)</option>
+            <option value="tc16">Chỉ tiêu 16 • Toàn bộ hồ sơ Bảo trì &amp; Kiểm định</option>
+            <option value="Chỉ tiêu 14 • Hồ sơ TTB (PDF)">Chỉ tiêu 14 • Hồ sơ TTB (PDF)</option>
+            <option value="chung_tu">Chứng từ / Hóa đơn (OCR)</option>
+          </select>
+        </div>
+        <div id="qrDsCatalogList" style="max-height:360px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px; background:#fff;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('qrDossierSyncModal')">Hủy</button>
+        <button class="btn btn-primary write-only" onclick="saveEquipmentDossierLinks()">💾 Lưu đồng bộ vào mã QR máy này</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    window.CURRENT_USER = {
+      id: {{ user.uid }},
+      username: {{ user.usr | tojson }},
+      role: {{ user.role | tojson }},
+      name: {{ user.name | tojson }}
+    };
+  </script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
